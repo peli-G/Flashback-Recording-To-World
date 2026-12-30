@@ -1,10 +1,10 @@
 package com.moulberry.fbrtoworld.screen;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.moulberry.fbrtoworld.FbrDiagnostics;
 import com.moulberry.fbrtoworld.FbrToWorldMod;
 import com.moulberry.fbrtoworld.FbrVersionCheck;
 import net.minecraft.client.input.KeyEvent;
-import org.lwjgl.glfw.GLFW;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CycleButton;
@@ -123,14 +123,12 @@ public class FbrSelectReplayScreen extends Screen {
 
     @Override
     public boolean keyPressed(KeyEvent keyEvent) {
-        int mods = keyEvent.modifiers();
-        if (keyEvent.key() == GLFW.GLFW_KEY_D
-                && (mods & GLFW.GLFW_MOD_CONTROL) != 0 && (mods & GLFW.GLFW_MOD_SHIFT) != 0) {
+        boolean ctrlShift = keyEvent.hasControlDown() && keyEvent.hasShiftDown();
+        if (keyEvent.key() == InputConstants.KEY_D && ctrlShift) {
             FbrDiagnostics.toggle();
             return true;
         }
-        if (keyEvent.key() == GLFW.GLFW_KEY_F
-                && (mods & GLFW.GLFW_MOD_CONTROL) != 0 && (mods & GLFW.GLFW_MOD_SHIFT) != 0) {
+        if (keyEvent.key() == InputConstants.KEY_F && ctrlShift) {
             com.moulberry.fbrtoworld.FbrDeveloperMode.toggle();
             return true;
         }

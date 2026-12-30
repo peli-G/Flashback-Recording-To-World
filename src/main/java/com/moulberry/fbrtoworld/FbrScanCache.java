@@ -28,7 +28,7 @@ import java.util.Map;
 final class FbrScanCache {
 
     private static final int MAGIC = 0x46425253; // "FBRS"
-    private static final int VERSION = 1;
+    private static final int VERSION = 2; // 2: timeline files are read in number order
     private static final int MAX_FILES = 400;
 
     record Entry(Map<String, Map<Long, Integer>> scan, int[] cacheFileCounts) {}

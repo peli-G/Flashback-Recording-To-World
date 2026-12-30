@@ -28,14 +28,14 @@ Requirements:
  - Builds one version of the mod: `./gradlew :mc-<version>:build`
 
 Example:
- - `./gradlew :mc-26.2:build` builds the mod for Minecraft 26.2
+ - `./gradlew :mc-26.3:build` builds the mod for Minecraft 26.3
 
 ## Windows
  - Builds all versions of the mod: `.\gradlew.bat build`
  - Builds one version of the mod: `.\gradlew.bat :mc-<version>:build`
 
 Example:
- - `.\gradlew.bat :mc-26.2:build` builds the mod for Minecraft 26.2
+ - `.\gradlew.bat :mc-26.3:build` builds the mod for Minecraft 26.3
 
 The jars are in `versions/<version>/build/libs`.
 

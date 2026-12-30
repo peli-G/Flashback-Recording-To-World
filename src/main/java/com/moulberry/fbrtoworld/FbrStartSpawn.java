@@ -131,7 +131,7 @@ public final class FbrStartSpawn {
         return null;
     }
 
-    private static long chunkNumber(Path p) {
+    static long chunkNumber(Path p) {
         String name = p.getFileName().toString();
         StringBuilder digits = new StringBuilder();
         for (int i = 0; i < name.length(); i++) {

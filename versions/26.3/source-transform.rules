@@ -20,3 +20,15 @@ this\.minecraft\.options\.touchscreen\(\)\.get\(\) \|\| hovered	hovered
 \b(mc)\.gui\.setOverlayMessage\(	$1.gui.hud.setOverlayMessage(
 \bpos\.(x|z)\b(?!\()	pos.$1()
 \bChunkPos\.asLong\(	ChunkPos.pack(
+# 26.3: the chunk and light packets became records, so their getters lost the "get" prefix.
+\b(packet|cp)\.getX\(\)	$1.x()
+\b(packet|cp)\.getZ\(\)	$1.z()
+\.getChunkData\(\)	.chunkData()
+\.getLightData\(\)	.lightData()
+\.getSkyYMask\(\)	.skyYMask()
+\.getBlockYMask\(\)	.blockYMask()
+\.getEmptySkyYMask\(\)	.emptySkyYMask()
+\.getEmptyBlockYMask\(\)	.emptyBlockYMask()
+\.getSkyUpdates\(\)	.skyUpdates()
+\.getBlockUpdates\(\)	.blockUpdates()
+\.getBlockEntitiesTagsConsumer\(cx, cz\)\.accept\(	.forEachBlockEntityTag(cx, cz, 

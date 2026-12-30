@@ -1031,7 +1031,9 @@ public class FbrWorldConverter {
                 for (Path p : ds)
                     if (p.getFileName().toString().endsWith(".flashback")) flashbackFiles.add(p);
             }
-            flashbackFiles.sort(Comparator.comparing(p -> p.getFileName().toString()));
+            // By number, not by text: c2 has to come before c10 or older chunks win over newer ones.
+            flashbackFiles.sort(Comparator.comparingLong(FbrStartSpawn::chunkNumber)
+                    .thenComparing(p -> p.getFileName().toString()));
             int totalFbFiles = flashbackFiles.size();
 
             Map<Integer, int[]> indexToXZ = new HashMap<>();

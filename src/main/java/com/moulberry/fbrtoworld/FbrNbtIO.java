@@ -65,6 +65,11 @@ final class FbrNbtIO {
         out.writeByte(0);
     }
 
+    /** True for {"": value}, the form a non-compound takes inside a mixed list. */
+    private static boolean isListWrapper(Object v) {
+        return v instanceof Map<?, ?> map && map.size() == 1 && map.containsKey("");
+    }
+
     @SuppressWarnings("unchecked")
     private static void writePayload(DataOutputStream out, Object v) throws IOException {
         switch (typeOf(v)) {
@@ -78,13 +83,18 @@ final class FbrNbtIO {
             case 8 -> out.writeUTF((String) v);
             case 9 -> {
                 List<Object> list = (List<Object>) v;
+                // Mixed lists are saved as compounds with the odd ones wrapped as {"": value}, same as
+                // Minecraft's ListTag. 26.3 block palettes need this (plain names next to id + properties).
                 int elemType = list.isEmpty() ? 0 : typeOf(list.get(0));
                 for (Object o : list) {
-                    if (typeOf(o) != elemType) throw new IllegalArgumentException("Mixed list");
+                    if (typeOf(o) != elemType) { elemType = 10; break; }
                 }
                 out.writeByte(elemType);
                 out.writeInt(list.size());
-                for (Object o : list) writePayload(out, o);
+                for (Object o : list) {
+                    boolean wrap = elemType == 10 && (typeOf(o) != 10 || isListWrapper(o));
+                    writePayload(out, wrap ? Map.of("", o) : o);
+                }
             }
             case 10 -> {
                 if (v instanceof RawCompound raw) out.write(raw.payload());
@@ -132,7 +142,10 @@ final class FbrNbtIO {
                 int elemType = in.readUnsignedByte();
                 int n = in.readInt();
                 List<Object> list = new ArrayList<>(Math.max(0, Math.min(n, 65536)));
-                for (int i = 0; i < n; i++) list.add(readPayload(in, elemType, depth + 1));
+                for (int i = 0; i < n; i++) {
+                    Object element = readPayload(in, elemType, depth + 1);
+                    list.add(isListWrapper(element) ? ((Map<?, ?>) element).get("") : element);
+                }
                 return list;
             }
             case 10: return readCompound(in, depth);
@@ -255,8 +268,9 @@ final class FbrNbtIO {
         if (entry instanceof String s) return s;
         if (entry instanceof Map) {
             Map<String, Object> m = (Map<String, Object>) entry;
-            StringBuilder sb = new StringBuilder(String.valueOf(m.get("Name")));
-            Object props = m.get("Properties");
+            // "Name"/"Properties" up to 26.2, "id"/"properties" from 26.3.
+            StringBuilder sb = new StringBuilder(String.valueOf(m.containsKey("id") ? m.get("id") : m.get("Name")));
+            Object props = m.containsKey("properties") ? m.get("properties") : m.get("Properties");
             if (props instanceof Map) {
                 sb.append(new TreeMap<>((Map<String, Object>) props));
             }
