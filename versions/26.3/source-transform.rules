@@ -31,4 +31,16 @@ this\.minecraft\.options\.touchscreen\(\)\.get\(\) \|\| hovered	hovered
 \.getEmptyBlockYMask\(\)	.emptyBlockYMask()
 \.getSkyUpdates\(\)	.skyUpdates()
 \.getBlockUpdates\(\)	.blockUpdates()
-\.getBlockEntitiesTagsConsumer\(cx, cz\)\.accept\(	.forEachBlockEntityTag(cx, cz, 
+\.getBlockEntitiesTagsConsumer\(cx, cz\)\.accept\(	.forEachBlockEntityTag(cx, cz,
+# 26.3: GLFW was replaced by SDL3, so FbrSelectReplayScreen's raw GLFW key/modifier checks are rewritten here instead of in shared source.
+import org\.lwjgl\.glfw\.GLFW;	
+keyEvent\.key\(\) == GLFW\.GLFW_KEY_D	keyEvent.key() == com.mojang.blaze3d.platform.InputConstants.KEY_D
+keyEvent\.key\(\) == GLFW\.GLFW_KEY_F	keyEvent.key() == com.mojang.blaze3d.platform.InputConstants.KEY_F
+&& \(mods & GLFW\.GLFW_MOD_CONTROL\) != 0 && \(mods & GLFW\.GLFW_MOD_SHIFT\) != 0\) \{	&& keyEvent.hasControlDown() && keyEvent.hasShiftDown()) {
+int mods = keyEvent\.modifiers\(\);	
+# 26.3: block palette entries can use "id"/"properties" and lists can mix plain names with compounds.
+if \(typeOf\(o\) != elemType\) throw new IllegalArgumentException\("Mixed list"\);	if (typeOf(o) != elemType) { elemType = 10; break; }
+for \(Object o : list\) writePayload\(out, o\);	for (Object o : list) writePayload(out, elemType == 10 && (typeOf(o) != 10 || (o instanceof Map<?, ?> om10 && om10.size() == 1 && om10.containsKey(""))) ? Map.of("", o) : o);
+for \(int i = 0; i < n; i\+\+\) list\.add\(readPayload\(in, elemType, depth \+ 1\)\);	for (int i = 0; i < n; i++) { Object e10 = readPayload(in, elemType, depth + 1); list.add(e10 instanceof Map<?, ?> em10 && em10.size() == 1 && em10.containsKey("") ? em10.get("") : e10); }
+String\.valueOf\(m\.get\("Name"\)\)	String.valueOf(m.containsKey("id") ? m.get("id") : m.get("Name"))
+m\.get\("Properties"\)	m.containsKey("properties") ? m.get("properties") : m.get("Properties")
